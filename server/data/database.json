@@ -1,0 +1,138 @@
+{
+  "users": [
+    {
+      "id": "u1",
+      "name": "Admin",
+      "email": "admin@spa.local",
+      "passwordHash": "$2a$10$yp/BAXvxjDZpiBbV4LNZPeCEDgR3d9mrlFiZZBf6Z1UYEi9D9Df.W",
+      "role": "admin"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc_nach",
+      "name": "Nách",
+      "duration": 20,
+      "price": 120000,
+      "group": "Cơ bản"
+    },
+    {
+      "id": "svc_bikini",
+      "name": "Bikini",
+      "duration": 30,
+      "price": 180000,
+      "group": "Cơ bản"
+    },
+    {
+      "id": "svc_hau",
+      "name": "Hậu",
+      "duration": 15,
+      "price": 90000,
+      "group": "Cơ bản"
+    },
+    {
+      "id": "svc_full",
+      "name": "Toàn thân",
+      "duration": 120,
+      "price": 1200000,
+      "group": "Cao cấp"
+    },
+    {
+      "id": "svc_mat",
+      "name": "Mặt",
+      "duration": 25,
+      "price": 150000,
+      "group": "Cơ bản"
+    },
+    {
+      "id": "svc_tay",
+      "name": "Tay",
+      "duration": 30,
+      "price": 180000,
+      "group": "Cơ bản"
+    },
+    {
+      "id": "svc_chan",
+      "name": "Chân",
+      "duration": 40,
+      "price": 220000,
+      "group": "Cơ bản"
+    }
+  ],
+  "customers": [
+    {
+      "id": "c1",
+      "name": "Vy",
+      "type": "Cũ",
+      "phone": "0901234567",
+      "note": "",
+      "createdAt": "2025-01-10T10:00:00.000Z"
+    },
+    {
+      "id": "c2",
+      "name": "Diệp Linh",
+      "type": "Cũ",
+      "phone": "0912345678",
+      "note": "tiền l4",
+      "createdAt": "2025-01-08T14:30:00.000Z"
+    },
+    {
+      "id": "c3",
+      "name": "Thu Hà",
+      "type": "Mới",
+      "phone": "0923456789",
+      "note": "",
+      "createdAt": "2025-01-15T09:00:00.000Z"
+    }
+  ],
+  "appointments": [
+    {
+      "id": "a1",
+      "date": "2025-11-17",
+      "time": "14:30",
+      "customerId": "c1",
+      "services": [
+        "svc_nach",
+        "svc_bikini"
+      ],
+      "status": "Đặt lịch",
+      "note": "",
+      "createdAt": "2025-01-15T08:00:00.000Z"
+    },
+    {
+      "id": "a2",
+      "date": "2025-11-17",
+      "time": "15:00",
+      "customerId": "c2",
+      "services": [
+        "svc_full"
+      ],
+      "status": "Đặt lịch",
+      "note": "tiền l4",
+      "createdAt": "2025-01-15T08:15:00.000Z"
+    },
+    {
+      "id": "a3",
+      "date": "2025-11-18",
+      "time": "10:00",
+      "customerId": "c3",
+      "services": [
+        "svc_mat",
+        "svc_tay"
+      ],
+      "status": "Đặt lịch",
+      "note": "",
+      "createdAt": "2025-01-15T10:00:00.000Z"
+    }
+  ],
+  "settings": {
+    "statuses": [
+      "Đặt lịch",
+      "Đã check-in",
+      "Đang làm",
+      "Hoàn thành",
+      "Hủy",
+      "Không đến"
+    ]
+  }
+}

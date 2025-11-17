@@ -1,0 +1,537 @@
+openapi: 3.0.3
+info:
+  title: NT Beauty Spa API
+  description: API quản lý khách hàng và đặt lịch cho Spa/Clinic
+  version: 1.0.0
+  contact:
+    name: NT Beauty Spa
+    email: admin@spa.local
+
+servers:
+  - url: http://localhost:8080/api
+    description: Development server
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    User:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        email:
+          type: string
+        role:
+          type: string
+          enum: [admin, staff]
+
+    Customer:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        type:
+          type: string
+          enum: [Mới, Cũ]
+        phone:
+          type: string
+        note:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+
+    Service:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        duration:
+          type: integer
+          description: Thời lượng tính bằng phút
+        price:
+          type: integer
+          description: Giá tính bằng VNĐ
+        group:
+          type: string
+
+    Appointment:
+      type: object
+      properties:
+        id:
+          type: string
+        date:
+          type: string
+          format: date
+        time:
+          type: string
+          pattern: '^\d{2}:\d{2}$'
+        customerId:
+          type: string
+        services:
+          type: array
+          items:
+            type: string
+        status:
+          type: string
+          enum: [Đặt lịch, Đã check-in, Đang làm, Hoàn thành, Hủy, Không đến]
+        note:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+
+    Error:
+      type: object
+      properties:
+        ok:
+          type: boolean
+          example: false
+        message:
+          type: string
+
+paths:
+  /auth/login:
+    post:
+      summary: Đăng nhập
+      tags: [Authentication]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email:
+                  type: string
+                  format: email
+                password:
+                  type: string
+      responses:
+        '200':
+          description: Đăng nhập thành công
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                  token:
+                    type: string
+                  user:
+                    $ref: '#/components/schemas/User'
+        '401':
+          description: Thông tin đăng nhập không đúng
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /auth/me:
+    get:
+      summary: Lấy thông tin user hiện tại
+      tags: [Authentication]
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                  user:
+                    $ref: '#/components/schemas/User'
+
+  /customers:
+    get:
+      summary: Lấy danh sách khách hàng
+      tags: [Customers]
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: query
+          in: query
+          schema:
+            type: string
+          description: Tìm kiếm theo tên hoặc số điện thoại
+        - name: type
+          in: query
+          schema:
+            type: string
+            enum: [Mới, Cũ, Tất cả]
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                  customers:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Customer'
+
+    post:
+      summary: Tạo khách hàng mới
+      tags: [Customers]
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name:
+                  type: string
+                type:
+                  type: string
+                  enum: [Mới, Cũ]
+                phone:
+                  type: string
+                note:
+                  type: string
+      responses:
+        '201':
+          description: Tạo thành công
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                  customer:
+                    $ref: '#/components/schemas/Customer'
+
+  /customers/{id}:
+    get:
+      summary: Lấy thông tin khách hàng
+      tags: [Customers]
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Thành công
+        '404':
+          description: Không tìm thấy
+
+    patch:
+      summary: Cập nhật khách hàng
+      tags: [Customers]
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                type:
+                  type: string
+                phone:
+                  type: string
+                note:
+                  type: string
+      responses:
+        '200':
+          description: Cập nhật thành công
+
+    delete:
+      summary: Xoá khách hàng
+      tags: [Customers]
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Xoá thành công
+        '400':
+          description: Không thể xoá (còn lịch hẹn)
+
+  /services:
+    get:
+      summary: Lấy danh sách dịch vụ
+      tags: [Services]
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                  services:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Service'
+
+    post:
+      summary: Tạo dịch vụ mới (admin only)
+      tags: [Services]
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, duration, price]
+              properties:
+                name:
+                  type: string
+                duration:
+                  type: integer
+                price:
+                  type: integer
+                group:
+                  type: string
+      responses:
+        '201':
+          description: Tạo thành công
+
+  /services/{id}:
+    patch:
+      summary: Cập nhật dịch vụ (admin only)
+      tags: [Services]
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Cập nhật thành công
+
+    delete:
+      summary: Xoá dịch vụ (admin only)
+      tags: [Services]
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Xoá thành công
+
+  /appointments:
+    get:
+      summary: Lấy danh sách lịch hẹn
+      tags: [Appointments]
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: date
+          in: query
+          schema:
+            type: string
+            format: date
+        - name: status
+          in: query
+          schema:
+            type: string
+        - name: serviceId
+          in: query
+          schema:
+            type: string
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+            default: 20
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                  appointments:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Appointment'
+                  pagination:
+                    type: object
+                    properties:
+                      page:
+                        type: integer
+                      pageSize:
+                        type: integer
+                      total:
+                        type: integer
+                      totalPages:
+                        type: integer
+
+    post:
+      summary: Tạo lịch hẹn mới
+      tags: [Appointments]
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [date, time, customerId, services]
+              properties:
+                date:
+                  type: string
+                  format: date
+                time:
+                  type: string
+                customerId:
+                  type: string
+                services:
+                  type: array
+                  items:
+                    type: string
+                  minItems: 1
+                status:
+                  type: string
+                note:
+                  type: string
+      responses:
+        '201':
+          description: Tạo thành công
+        '400':
+          description: Trùng khung giờ
+
+  /appointments/{id}:
+    patch:
+      summary: Cập nhật lịch hẹn
+      tags: [Appointments]
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                date:
+                  type: string
+                time:
+                  type: string
+                customerId:
+                  type: string
+                services:
+                  type: array
+                  items:
+                    type: string
+                status:
+                  type: string
+                note:
+                  type: string
+      responses:
+        '200':
+          description: Cập nhật thành công
+
+    delete:
+      summary: Xoá lịch hẹn
+      tags: [Appointments]
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Xoá thành công
+
+  /appointments/export.csv:
+    get:
+      summary: Xuất CSV
+      tags: [Appointments]
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: from
+          in: query
+          schema:
+            type: string
+            format: date
+        - name: to
+          in: query
+          schema:
+            type: string
+            format: date
+        - name: status
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: File CSV
+          content:
+            text/csv:
+              schema:
+                type: string
